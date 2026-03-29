@@ -1,0 +1,197 @@
+import { useEffect, useMemo, useState } from 'react'
+import {
+  collection,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+} from 'firebase/firestore'
+import { motion } from 'framer-motion'
+import {
+  Line,
+  LineChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+} from 'recharts'
+import { db } from '../../services/firebase'
+import { GlassCard } from '../../components/GlassCard'
+import { LoadingScreen } from '../../components/LoadingScreen'
+import type { UploadFirestoreRow } from '../../../types/upload'
+import type { PredictionBin } from '../../../types/upload'
+
+const MotionDiv = motion.div
+
+const PIE_COLORS = ['#00F5FF', '#3B82F6', '#8B5CF6', '#10B981', '#F59E0B', '#EC4899']
+
+function lastNDates(n: number): Date[] {
+  const out: Date[] = []
+  const now = new Date()
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(now)
+    d.setDate(d.getDate() - i)
+    d.setHours(0, 0, 0, 0)
+    out.push(d)
+  }
+  return out
+}
+
+function dayKey(d: Date): string {
+  return d.toISOString().slice(0, 10)
+}
+
+export function AdminDashboard() {
+  const [uploads, setUploads] = useState<UploadFirestoreRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [err, setErr] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    async function load() {
+      if (!db) {
+        setLoading(false)
+        return
+      }
+      try {
+        const q = query(
+          collection(db, 'uploads'),
+          orderBy('createdAt', 'desc'),
+          limit(300)
+        )
+        const snap = await getDocs(q)
+        const rows: UploadFirestoreRow[] = snap.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        }))
+        if (!cancelled) setUploads(rows)
+      } catch (e) {
+        if (!cancelled) setErr(e instanceof Error ? e.message : 'Failed to load analytics')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const trendData = useMemo(() => {
+    const days = lastNDates(7)
+    const keys = new Set(days.map(dayKey))
+    const counts: Record<string, number> = {}
+    keys.forEach((k) => {
+      counts[k] = 0
+    })
+    uploads.forEach((u) => {
+      if (!u.createdAt?.toDate) return
+      const k = dayKey(u.createdAt.toDate())
+      if (counts[k] !== undefined) counts[k] += 1
+    })
+    return days.map((d) => ({
+      label: d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }),
+      uploads: counts[dayKey(d)] ?? 0,
+    }))
+  }, [uploads])
+
+  const pieData = useMemo((): PredictionBin[] => {
+    const map: Record<string, number> = {}
+    uploads.forEach((u) => {
+      const cat = u.result?.category || 'Unknown'
+      map[cat] = (map[cat] || 0) + 1
+    })
+    return Object.entries(map).map(([name, value]) => ({ name, value }))
+  }, [uploads])
+
+  if (loading) return <LoadingScreen label="Loading analytics…" />
+
+  return (
+    <div className="mx-auto max-w-6xl">
+      <MotionDiv initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-10">
+        <h1 className="text-3xl font-bold text-white">Admin dashboard</h1>
+        <p className="mt-1 text-slate-400">Platform-wide upload trends and detection mix</p>
+      </MotionDiv>
+      {err && (
+        <GlassCard className="mb-6 border-red-500/20">
+          <p className="text-sm text-red-300">{err}</p>
+          <p className="mt-2 text-xs text-slate-500">
+            Ensure a Firestore index exists for <code className="text-cyan-400">uploads.createdAt</code>{' '}
+            (single-field is usually automatic).
+          </p>
+        </GlassCard>
+      )}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <GlassCard className="min-h-[360px]">
+          <h2 className="text-lg font-semibold text-white">Upload trends</h2>
+          <p className="text-sm text-slate-400">Last 7 days</p>
+          <div className="mt-6 h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={trendData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
+                <XAxis dataKey="label" tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                <YAxis allowDecimals={false} tick={{ fill: '#94a3b8', fontSize: 12 }} />
+                <Tooltip
+                  contentStyle={{
+                    background: 'rgba(15, 23, 42, 0.95)',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    borderRadius: '12px',
+                  }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="uploads"
+                  stroke="#00F5FF"
+                  strokeWidth={2}
+                  dot={{ fill: '#3B82F6', r: 3 }}
+                  activeDot={{ r: 6 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </GlassCard>
+        <GlassCard className="min-h-[360px]">
+          <h2 className="text-lg font-semibold text-white">Detection distribution</h2>
+          <p className="text-sm text-slate-400">By predicted category</p>
+          <div className="mt-2 h-72">
+            {pieData.length === 0 ? (
+              <p className="py-20 text-center text-sm text-slate-500">No data yet</p>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={52}
+                    outerRadius={88}
+                    paddingAngle={3}
+                  >
+                    {pieData.map((_, i) => (
+                      <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} stroke="rgba(255,255,255,0.06)" />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{
+                      background: 'rgba(15, 23, 42, 0.95)',
+                      border: '1px solid rgba(255,255,255,0.1)',
+                      borderRadius: '12px',
+                    }}
+                  />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </GlassCard>
+      </div>
+    </div>
+  )
+}
