@@ -9,6 +9,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { GlassCard } from '../../components/GlassCard'
 import { LoadingScreen } from '../../components/LoadingScreen'
 import type { DetectionResult } from '../../../types/upload'
+import { labelForCategory } from '../../constants/leukemia'
 
 const MotionDiv = motion.div
 const MotionLi = motion.li
@@ -23,6 +24,7 @@ interface ResultRow {
   imageUrl: string
   createdAt?: Timestamp
   result?: DetectionResult
+  patient?: { fullName?: string; patientId?: string }
 }
 
 export function Results() {
@@ -65,22 +67,22 @@ export function Results() {
   return (
     <div className="mx-auto max-w-4xl">
       <MotionDiv initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-8">
-        <h1 className="text-3xl font-bold text-white">Results</h1>
-        <p className="mt-1 text-slate-400">Your analysis history and confidence scores</p>
+        <h1 className="text-3xl font-bold text-[var(--ld-text)]">Results</h1>
+        <p className="mt-1 text-[var(--ld-text-secondary)]">Your analysis history and confidence scores</p>
       </MotionDiv>
       {err && (
         <GlassCard className="mb-6 border-red-500/20">
-          <p className="text-sm text-red-300">{err}</p>
+          <p className="text-sm text-[var(--ld-danger-text)]">{err}</p>
         </GlassCard>
       )}
       {rows.length === 0 ? (
         <GlassCard>
           <div className="flex flex-col items-center py-12 text-center">
-            <ImageIcon className="mb-4 h-12 w-12 text-slate-600" />
-            <p className="text-slate-400">No uploads yet.</p>
+            <ImageIcon className="mb-4 h-12 w-12 text-[var(--ld-text-muted)]" />
+            <p className="text-[var(--ld-text-secondary)]">No uploads yet.</p>
             <Link
               to="/upload"
-              className="mt-4 text-sm font-medium text-cyan-400 hover:text-cyan-300"
+              className="mt-4 text-sm font-medium text-[var(--ld-btn-primary)] transition-opacity hover:opacity-85"
             >
               Upload your first image
             </Link>
@@ -101,20 +103,31 @@ export function Results() {
                     <img
                       src={row.imageUrl}
                       alt=""
-                      className="h-16 w-16 shrink-0 rounded-lg border border-white/10 object-cover"
+                      className="h-16 w-16 shrink-0 rounded-lg border border-[var(--ld-card-border)] object-cover"
                     />
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-white">
-                        {row.result?.category ?? 'Pending'}
+                      <p className="truncate font-medium text-[var(--ld-text)]">
+                        {row.result
+                          ? row.result.categoryLabel ?? labelForCategory(row.result.category)
+                          : 'Pending'}
                       </p>
-                      <p className="text-xs text-slate-500">{formatDate(row.createdAt)}</p>
+                      <p className="text-xs text-[var(--ld-text-muted)]">
+                        {row.patient?.fullName ? (
+                          <>
+                            <span className="font-medium text-[var(--ld-text-secondary)]">{row.patient.fullName}</span>
+                            {row.patient.patientId ? ` · ${row.patient.patientId}` : ''}
+                            <span className="text-[var(--ld-text-muted)]"> · </span>
+                          </>
+                        ) : null}
+                        {formatDate(row.createdAt)}
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="rounded-lg bg-white/5 px-3 py-1 text-sm font-semibold text-cyan-300 tabular-nums">
+                    <span className="rounded-lg bg-[var(--ld-page-secondary)] px-3 py-1 text-sm font-semibold text-[var(--ld-btn-primary)] tabular-nums ring-1 ring-[var(--ld-card-border)]">
                       {row.result?.confidence != null ? `${row.result.confidence}%` : '—'}
                     </span>
-                    <ChevronRight className="h-5 w-5 text-slate-500" />
+                    <ChevronRight className="h-5 w-5 text-[var(--ld-text-muted)]" />
                   </div>
                 </GlassCard>
               </Link>

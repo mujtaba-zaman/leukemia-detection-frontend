@@ -60,23 +60,23 @@ export function Users() {
   return (
     <div className="mx-auto max-w-6xl">
       <MotionDiv initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-8">
-        <h1 className="text-3xl font-bold text-white">User management</h1>
-        <p className="mt-1 text-slate-400">
-          Change roles between <span className="text-slate-300">user</span> and{' '}
-          <span className="text-cyan-300">admin</span>. New sign-ups are always{' '}
-          <span className="text-slate-300">user</span>.
+        <h1 className="text-3xl font-bold text-[var(--ld-text)]">User management</h1>
+        <p className="mt-1 text-[var(--ld-text-secondary)]">
+          Change roles between <span className="text-[var(--ld-text)]">user</span> and{' '}
+          <span className="text-[var(--ld-btn-primary)]">admin</span>. New sign-ups are always{' '}
+          <span className="text-[var(--ld-text)]">user</span>.
         </p>
       </MotionDiv>
       {err && (
         <GlassCard className="mb-6 border-red-500/20">
-          <p className="text-sm text-red-300">{err}</p>
+          <p className="text-sm text-[var(--ld-danger-text)]">{err}</p>
         </GlassCard>
       )}
       <GlassCard className="overflow-hidden !p-0">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
-              <tr className="border-b border-white/10 bg-white/[0.03] text-xs uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-[var(--ld-table-row-border)] bg-[var(--ld-table-head-bg)] text-xs uppercase tracking-wider text-[var(--ld-text-muted)]">
                 <th className="px-4 py-3 font-medium">Name</th>
                 <th className="px-4 py-3 font-medium">Email</th>
                 <th className="px-4 py-3 font-medium">UID</th>
@@ -86,7 +86,7 @@ export function Users() {
             <tbody>
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={4} className="px-4 py-12 text-center text-[var(--ld-text-muted)]">
                     No users found
                   </td>
                 </tr>
@@ -96,30 +96,33 @@ export function Users() {
                   const role: UserRole = row.role === 'admin' ? 'admin' : 'user'
                   const isSelf = authUser?.uid === uid
                   return (
-                    <tr key={uid} className="border-b border-white/5 hover:bg-white/[0.02]">
-                      <td className="px-4 py-3 font-medium text-slate-200">{row.name || '—'}</td>
-                      <td className="px-4 py-3 text-slate-400">{row.email || '—'}</td>
-                      <td className="max-w-[140px] truncate px-4 py-3 font-mono text-xs text-slate-500">
+                    <tr
+                      key={uid}
+                      className="border-b border-[var(--ld-table-row-border)] hover:bg-[var(--ld-table-row-hover)]"
+                    >
+                      <td className="px-4 py-3 font-medium text-[var(--ld-text)]">{row.name || '—'}</td>
+                      <td className="px-4 py-3 text-[var(--ld-text-secondary)]">{row.email || '—'}</td>
+                      <td className="max-w-[140px] truncate px-4 py-3 font-mono text-xs text-[var(--ld-text-muted)]">
                         {uid}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           {role === 'admin' ? (
-                            <Shield className="h-4 w-4 shrink-0 text-cyan-400" />
+                            <Shield className="h-4 w-4 shrink-0 text-[var(--ld-btn-primary)]" />
                           ) : (
-                            <UserIcon className="h-4 w-4 shrink-0 text-slate-500" />
+                            <UserIcon className="h-4 w-4 shrink-0 text-[var(--ld-text-muted)]" />
                           )}
                           <select
                             value={role}
                             disabled={updating === uid}
                             onChange={(e) => handleRoleChange(uid, e.target.value)}
-                            className="rounded-lg border border-white/15 bg-[#0f172a] px-3 py-1.5 text-sm text-white focus:border-cyan-400/40 focus:outline-none disabled:opacity-50"
+                            className="rounded-lg border border-[var(--ld-input-border)] bg-[var(--ld-input-bg)] px-3 py-1.5 text-sm text-[var(--ld-text)] transition-colors duration-300 focus:border-[var(--ld-input-focus)] focus:outline-none focus:ring-1 focus:ring-[var(--ld-input-focus)] disabled:opacity-50"
                           >
                             <option value="user">user</option>
                             <option value="admin">admin</option>
                           </select>
                           {isSelf && (
-                            <span className="text-xs text-slate-500">(you)</span>
+                            <span className="text-xs text-[var(--ld-text-muted)]">(you)</span>
                           )}
                         </div>
                       </td>
@@ -131,9 +134,11 @@ export function Users() {
           </table>
         </div>
       </GlassCard>
-      <p className="mt-4 text-xs text-slate-500">
-        First admin: in Firebase Console → Firestore → <code className="text-cyan-500">users</code> →
-        set <code className="text-cyan-500">role</code> to <code className="text-cyan-500">admin</code>{' '}
+      <p className="mt-4 text-xs text-[var(--ld-text-muted)]">
+        First admin: in Firebase Console → Firestore →{' '}
+        <code className="text-[var(--ld-btn-primary)]">users</code> → set{' '}
+        <code className="text-[var(--ld-btn-primary)]">role</code> to{' '}
+        <code className="text-[var(--ld-btn-primary)]">admin</code>{' '}
         for your account, then deploy rules and reload.
       </p>
     </div>

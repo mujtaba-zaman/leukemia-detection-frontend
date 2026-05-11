@@ -37,43 +37,38 @@ export function Settings() {
   return (
     <div className="mx-auto max-w-xl">
       <MotionDiv initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-8">
-        <h1 className="text-3xl font-bold text-white">Settings</h1>
-        <p className="mt-1 text-slate-400">Manage your profile information</p>
+        <h1 className="text-3xl font-bold text-[var(--ld-text)]">Settings</h1>
+        <p className="mt-1 text-[var(--ld-text-secondary)]">Manage your profile information</p>
       </MotionDiv>
       <GlassCard>
-        <h2 className="text-lg font-semibold text-white">User profile</h2>
+        <h2 className="text-lg font-semibold text-[var(--ld-text)]">User profile</h2>
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-400">Name</label>
+            <label className="mb-1.5 block text-xs font-medium text-[var(--ld-text-secondary)]">Name</label>
             <div className="relative">
-              <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-3 text-sm text-white focus:border-cyan-400/40 focus:outline-none focus:ring-1 focus:ring-cyan-400/30"
-              />
+              <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ld-text-muted)]" />
+              <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="ld-input" />
             </div>
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-400">Email</label>
+            <label className="mb-1.5 block text-xs font-medium text-[var(--ld-text-secondary)]">Email</label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ld-text-muted)]" />
               <input
                 type="email"
                 readOnly
                 value={user?.email ?? ''}
-                className="w-full cursor-not-allowed rounded-xl border border-white/10 bg-white/[0.03] py-2.5 pl-10 pr-3 text-sm text-slate-400"
+                className="ld-input cursor-not-allowed opacity-90"
               />
             </div>
-            <p className="mt-1 text-xs text-slate-500">Email is managed by Firebase Auth</p>
+            <p className="mt-1 text-xs text-[var(--ld-text-muted)]">Email is managed by Firebase Auth</p>
           </div>
           {msg && (
             <p
               className={
                 msg.type === 'ok'
-                  ? 'text-sm text-emerald-400'
-                  : 'text-sm text-red-300'
+                  ? 'text-sm text-emerald-500 [html[data-theme=dark]_&]:text-emerald-400'
+                  : 'text-sm text-[var(--ld-danger-text)]'
               }
             >
               {msg.text}

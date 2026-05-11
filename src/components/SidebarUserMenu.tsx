@@ -22,31 +22,45 @@ export function SidebarUserMenu() {
   }, [])
 
   return (
-    <div ref={ref} className="relative mt-auto border-t border-white/10 pt-4">
+    <div
+      ref={ref}
+      className="relative mt-auto border-t pt-4 transition-[border-color] duration-300"
+      style={{ borderColor: 'var(--ld-card-border)' }}
+    >
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left transition hover:bg-white/5"
+        className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left transition-[background-color] duration-300 hover:bg-[var(--ld-nav-hover-bg)]"
         aria-expanded={open}
         aria-haspopup="menu"
       >
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500/35 to-blue-600/35 text-xs font-bold tracking-tight text-cyan-100">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--ld-nav-active-bg)] text-xs font-bold tracking-tight text-[var(--ld-nav-active-text)]">
           {initials}
         </div>
-        <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-200">{label}</span>
+        <span className="min-w-0 flex-1 truncate text-sm font-medium text-[var(--ld-text)]">
+          {label}
+        </span>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-slate-500 transition ${open ? 'rotate-180' : ''}`}
+          className={`h-4 w-4 shrink-0 text-[var(--ld-text-muted)] transition ${open ? 'rotate-180' : ''}`}
           aria-hidden
         />
       </button>
       {open && (
         <div
           role="menu"
-          className="absolute bottom-full left-0 right-0 z-50 mb-2 overflow-hidden rounded-xl border border-white/10 bg-[#0f172a]/95 py-1 shadow-[0_-8px_32px_rgba(0,0,0,0.4)] backdrop-blur-lg"
+          className="absolute bottom-full left-0 right-0 z-50 mb-2 overflow-hidden rounded-xl border py-1 shadow-lg backdrop-blur-lg transition-[background-color,border-color] duration-300"
+          style={{
+            backgroundColor: 'var(--ld-card)',
+            borderColor: 'var(--ld-card-border)',
+            boxShadow: 'var(--ld-shadow-card)',
+          }}
         >
-          <div className="border-b border-white/5 px-3 py-2">
-            <p className="truncate text-sm font-medium text-white">{name || 'User'}</p>
-            <p className="truncate text-xs text-slate-500">{email}</p>
+          <div
+            className="border-b px-3 py-2 transition-[border-color] duration-300"
+            style={{ borderColor: 'var(--ld-table-row-border)' }}
+          >
+            <p className="truncate text-sm font-medium text-[var(--ld-text)]">{name || 'User'}</p>
+            <p className="truncate text-xs text-[var(--ld-text-secondary)]">{email}</p>
           </div>
           <button
             type="button"
@@ -55,7 +69,7 @@ export function SidebarUserMenu() {
               setOpen(false)
               void logout()
             }}
-            className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-red-300 transition hover:bg-red-500/10"
+            className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-[var(--ld-danger-text)] transition-colors hover:bg-[var(--ld-danger-hover)]"
           >
             <LogOut className="h-4 w-4 shrink-0" />
             Sign out

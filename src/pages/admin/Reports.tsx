@@ -55,8 +55,8 @@ export function Reports() {
   return (
     <div className="mx-auto max-w-6xl">
       <MotionDiv initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-8">
-        <h1 className="text-3xl font-bold text-white">Reports</h1>
-        <p className="mt-1 text-slate-400">All uploads across users</p>
+        <h1 className="text-3xl font-bold text-[var(--ld-text)]">Reports</h1>
+        <p className="mt-1 text-[var(--ld-text-secondary)]">All uploads across users</p>
       </MotionDiv>
       {err && (
         <GlassCard className="mb-6 border-red-500/20">
@@ -67,7 +67,7 @@ export function Reports() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
-              <tr className="border-b border-white/10 bg-white/[0.03] text-xs uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-[var(--ld-table-row-border)] bg-[var(--ld-table-head-bg)] text-xs uppercase tracking-wider text-[var(--ld-text-muted)]">
                 <th className="px-4 py-3 font-medium">User</th>
                 <th className="px-4 py-3 font-medium">Image</th>
                 <th className="px-4 py-3 font-medium">Result</th>
@@ -77,31 +77,34 @@ export function Reports() {
             <tbody>
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={4} className="px-4 py-12 text-center text-[var(--ld-text-muted)]">
                     No uploads yet
                   </td>
                 </tr>
               ) : (
                 rows.map((row) => (
-                  <tr key={row.id} className="border-b border-white/5 hover:bg-white/[0.02]">
-                    <td className="px-4 py-3 text-slate-200">
+                  <tr
+                    key={row.id}
+                    className="border-b border-[var(--ld-table-row-border)] hover:bg-[var(--ld-table-row-hover)]"
+                  >
+                    <td className="px-4 py-3 text-[var(--ld-text)]">
                       <div className="font-medium">{row.userName || row.userEmail || '—'}</div>
-                      <div className="text-xs text-slate-500">{row.userEmail}</div>
+                      <div className="text-xs text-[var(--ld-text-muted)]">{row.userEmail}</div>
                     </td>
                     <td className="px-4 py-3">
                       <img
                         src={row.imageUrl ?? ''}
                         alt=""
-                        className="h-12 w-12 rounded-lg border border-white/10 object-cover"
+                        className="h-12 w-12 rounded-lg border border-[var(--ld-card-border)] object-cover"
                       />
                     </td>
                     <td className="px-4 py-3">
-                      <span className="font-medium text-cyan-300">{row.result?.category ?? '—'}</span>
-                      <span className="ml-2 text-slate-500">
+                      <span className="font-medium text-[var(--ld-btn-primary)]">{row.result?.category ?? '—'}</span>
+                      <span className="ml-2 text-[var(--ld-text-muted)]">
                         {row.result?.confidence != null ? `${row.result.confidence}%` : ''}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-400">
+                    <td className="whitespace-nowrap px-4 py-3 text-[var(--ld-text-secondary)]">
                       {formatDate(row.createdAt)}
                     </td>
                   </tr>

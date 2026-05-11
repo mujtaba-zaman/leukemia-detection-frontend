@@ -23,6 +23,8 @@ import {
 import { db } from '../../services/firebase'
 import { GlassCard } from '../../components/GlassCard'
 import { LoadingScreen } from '../../components/LoadingScreen'
+import { useTheme } from '../../hooks/useTheme'
+import { getChartTheme } from '../../utils/chartTheme'
 import type { UploadFirestoreRow } from '../../../types/upload'
 import type { PredictionBin } from '../../../types/upload'
 
@@ -47,6 +49,8 @@ function dayKey(d: Date): string {
 }
 
 export function AdminDashboard() {
+  const { theme } = useTheme()
+  const chart = useMemo(() => getChartTheme(theme), [theme])
   const [uploads, setUploads] = useState<UploadFirestoreRow[]>([])
   const [loading, setLoading] = useState(true)
   const [err, setErr] = useState<string | null>(null)
@@ -114,41 +118,43 @@ export function AdminDashboard() {
   return (
     <div className="mx-auto max-w-6xl">
       <MotionDiv initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-10">
-        <h1 className="text-3xl font-bold text-white">Admin dashboard</h1>
-        <p className="mt-1 text-slate-400">Platform-wide upload trends and detection mix</p>
+        <h1 className="text-3xl font-bold text-[var(--ld-text)]">Admin dashboard</h1>
+        <p className="mt-1 text-[var(--ld-text-secondary)]">Platform-wide upload trends and detection mix</p>
       </MotionDiv>
       {err && (
         <GlassCard className="mb-6 border-red-500/20">
-          <p className="text-sm text-red-300">{err}</p>
-          <p className="mt-2 text-xs text-slate-500">
-            Ensure a Firestore index exists for <code className="text-cyan-400">uploads.createdAt</code>{' '}
+          <p className="text-sm text-[var(--ld-danger-text)]">{err}</p>
+          <p className="mt-2 text-xs text-[var(--ld-text-muted)]">
+            Ensure a Firestore index exists for{' '}
+            <code className="text-[var(--ld-btn-primary)]">uploads.createdAt</code>{' '}
             (single-field is usually automatic).
           </p>
         </GlassCard>
       )}
       <div className="grid gap-6 lg:grid-cols-2">
         <GlassCard className="min-h-[360px]">
-          <h2 className="text-lg font-semibold text-white">Upload trends</h2>
-          <p className="text-sm text-slate-400">Last 7 days</p>
+          <h2 className="text-lg font-semibold text-[var(--ld-text)]">Upload trends</h2>
+          <p className="text-sm text-[var(--ld-text-secondary)]">Last 7 days</p>
           <div className="mt-6 h-72">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={trendData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
-                <XAxis dataKey="label" tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                <YAxis allowDecimals={false} tick={{ fill: '#94a3b8', fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                <XAxis dataKey="label" tick={{ fill: chart.axis, fontSize: 10 }} />
+                <YAxis allowDecimals={false} tick={{ fill: chart.axis, fontSize: 12 }} />
                 <Tooltip
                   contentStyle={{
-                    background: 'rgba(15, 23, 42, 0.95)',
-                    border: '1px solid rgba(255,255,255,0.1)',
+                    background: chart.tooltipBg,
+                    border: `1px solid ${chart.tooltipBorder}`,
                     borderRadius: '12px',
                   }}
+                  labelStyle={{ color: chart.tooltipLabel }}
                 />
                 <Line
                   type="monotone"
                   dataKey="uploads"
-                  stroke="#00F5FF"
+                  stroke={chart.lineStroke}
                   strokeWidth={2}
-                  dot={{ fill: '#3B82F6', r: 3 }}
+                  dot={{ fill: chart.lineDot, r: 3 }}
                   activeDot={{ r: 6 }}
                 />
               </LineChart>
@@ -156,11 +162,11 @@ export function AdminDashboard() {
           </div>
         </GlassCard>
         <GlassCard className="min-h-[360px]">
-          <h2 className="text-lg font-semibold text-white">Detection distribution</h2>
-          <p className="text-sm text-slate-400">By predicted category</p>
+          <h2 className="text-lg font-semibold text-[var(--ld-text)]">Detection distribution</h2>
+          <p className="text-sm text-[var(--ld-text-secondary)]">By predicted category</p>
           <div className="mt-2 h-72">
             {pieData.length === 0 ? (
-              <p className="py-20 text-center text-sm text-slate-500">No data yet</p>
+              <p className="py-20 text-center text-sm text-[var(--ld-text-muted)]">No data yet</p>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -175,17 +181,22 @@ export function AdminDashboard() {
                     paddingAngle={3}
                   >
                     {pieData.map((_, i) => (
-                      <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} stroke="rgba(255,255,255,0.06)" />
+                      <Cell
+                        key={i}
+                        fill={PIE_COLORS[i % PIE_COLORS.length]}
+                        stroke={chart.pieStroke}
+                      />
                     ))}
                   </Pie>
                   <Tooltip
                     contentStyle={{
-                      background: 'rgba(15, 23, 42, 0.95)',
-                      border: '1px solid rgba(255,255,255,0.1)',
+                      background: chart.tooltipBg,
+                      border: `1px solid ${chart.tooltipBorder}`,
                       borderRadius: '12px',
                     }}
+                    labelStyle={{ color: chart.tooltipLabel }}
                   />
-                  <Legend />
+                  <Legend wrapperStyle={{ color: chart.axis }} />
                 </PieChart>
               </ResponsiveContainer>
             )}

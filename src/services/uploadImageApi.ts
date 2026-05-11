@@ -19,10 +19,17 @@ export async function uploadImageFile(file: File): Promise<string> {
   const body = new FormData()
   body.append('file', file)
 
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    body,
-  })
+  let res: Response
+  try {
+    res = await fetch(endpoint, {
+      method: 'POST',
+      body,
+    })
+  } catch {
+    throw new Error(
+      'Cannot reach image upload API. Check VITE_IMAGE_UPLOAD_API_URL, backend status, and CORS settings.'
+    )
+  }
 
   if (!res.ok) {
     throw new Error(`Image upload failed (${res.status})`)

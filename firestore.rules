@@ -37,5 +37,21 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
       allow update, delete: if false;
     }
+
+    function isAboutTeamEditor() {
+      return signedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email in [
+          'syedmujtabaarif@gmail.com',
+          'minhalzehra@gmail.com',
+        ];
+    }
+
+    // Team profile photos on About page (URLs only; files live in Storage).
+    match /about/{docId} {
+      allow read: if signedIn();
+      allow create, update: if isAboutTeamEditor() && docId == 'team';
+      allow delete: if false;
+    }
   }
 }

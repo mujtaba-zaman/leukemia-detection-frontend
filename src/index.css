@@ -1,25 +1,350 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-app-bg: #0a0f1c;
-  --color-app-surface: #0f172a;
-  --color-app-cyan: #00f5ff;
-  --color-app-blue: #3b82f6;
   --font-sans: 'Inter', system-ui, sans-serif;
+}
+
+/* Leukemia Detection System — dark mode (default): neutral charcoal + cyan / violet (logo-friendly) */
+html {
+  color-scheme: dark;
+  --ld-page: #181818;
+  --ld-page-secondary: #222222;
+  --ld-navbar: #1e1e1e;
+  --ld-surface: #222222;
+  --ld-card: #2b2b2b;
+  --ld-card-hover: #353535;
+  --ld-card-border: #4a4a4a;
+  --ld-text: #ffffff;
+  --ld-text-secondary: #d1d5db;
+  --ld-text-muted: #9ca3af;
+  --ld-accent: #00c2ff;
+  --ld-accent-secondary: #8b5cf6;
+  --ld-success: #10b981;
+  /* Solid accent (links, spinners, inline CTAs); primary <Button> uses gradient in dark via Button.tsx */
+  --ld-btn-primary: #00c2ff;
+  --ld-btn-primary-hover: #47d4ff;
+  --ld-btn-primary-text: #ffffff;
+  --ld-btn-primary-glow: 0 4px 28px rgba(0, 194, 255, 0.38), 0 2px 14px rgba(139, 92, 246, 0.22);
+  --ld-btn-primary-glow-hover: 0 8px 40px rgba(0, 194, 255, 0.5), 0 4px 26px rgba(139, 92, 246, 0.38);
+  --ld-btn-secondary: rgba(255, 255, 255, 0.06);
+  --ld-btn-secondary-hover: rgba(255, 255, 255, 0.1);
+  --ld-btn-secondary-text: #ffffff;
+  --ld-btn-ghost-bg: transparent;
+  --ld-btn-ghost-border: #ffffff;
+  --ld-input-bg: #2b2b2b;
+  --ld-input-border: #4a4a4a;
+  --ld-input-focus: #00c2ff;
+  --ld-shadow-card: 0 12px 40px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  --ld-shadow-soft: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --ld-glass-hover-glow: 0 0 32px rgba(0, 194, 255, 0.14), 0 10px 36px rgba(139, 92, 246, 0.12);
+  --ld-nav-active-bg: rgba(0, 194, 255, 0.12);
+  --ld-nav-active-text: #00c2ff;
+  --ld-nav-hover-bg: rgba(255, 255, 255, 0.06);
+  --ld-nav-underline: #00c2ff;
+  --ld-chart-grid: rgba(156, 163, 175, 0.12);
+  --ld-chart-axis: #d1d5db;
+  --ld-tooltip-bg: rgba(43, 43, 43, 0.98);
+  --ld-tooltip-border: #4a4a4a;
+  --ld-tooltip-label: #ffffff;
+  --ld-line-chart: #00c2ff;
+  --ld-line-dot: #a78bfa;
+  --ld-bar-start: #00c2ff;
+  --ld-bar-end: #8b5cf6;
+  --ld-glow-1: rgba(0, 194, 255, 0.1);
+  --ld-glow-2: rgba(139, 92, 246, 0.08);
+  --ld-metric-dropshadow: 0 0 18px rgba(0, 194, 255, 0.22);
+  --ld-auth-orbit-strong: rgba(0, 194, 255, 0.92);
+  --ld-auth-orbit-soft: rgba(139, 92, 246, 0.42);
+  --ld-table-head-bg: rgba(255, 255, 255, 0.05);
+  --ld-table-row-border: rgba(74, 74, 74, 0.85);
+  --ld-table-row-hover: rgba(255, 255, 255, 0.04);
+  --ld-danger-border: rgba(230, 57, 70, 0.55);
+  --ld-danger-bg: rgba(230, 57, 70, 0.12);
+  --ld-danger-text: #fecdd3;
+  --ld-danger-hover: rgba(230, 57, 70, 0.22);
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+  --ld-page: #ffffff;
+  --ld-page-secondary: #f8fafc;
+  --ld-surface: #f8fafc;
+  --ld-card: #ffffff;
+  --ld-card-border: #e5e7eb;
+  --ld-text: #1f2937;
+  --ld-text-secondary: #6b7280;
+  --ld-text-muted: #9ca3af;
+  --ld-btn-primary: #c1121f;
+  --ld-btn-primary-hover: #9b0f18;
+  --ld-btn-primary-text: #ffffff;
+  --ld-btn-primary-glow: 0 4px 14px rgba(220, 38, 38, 0.35);
+  --ld-btn-primary-glow-hover: 0 6px 20px rgba(220, 38, 38, 0.45);
+  --ld-btn-secondary: #d1d5db;
+  --ld-btn-secondary-hover: #9ca3af;
+  --ld-btn-secondary-text: #1f2937;
+  --ld-btn-ghost-bg: var(--ld-btn-secondary);
+  --ld-btn-ghost-border: var(--ld-input-border);
+  --ld-input-bg: #ffffff;
+  --ld-input-border: #d1d5db;
+  --ld-input-focus: #c1121f;
+  --ld-shadow-card: 0 4px 20px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --ld-shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --ld-glass-hover-glow: 0 0 28px rgba(193, 18, 31, 0.12), 0 8px 32px rgba(15, 23, 42, 0.08);
+  --ld-nav-active-bg: rgba(193, 18, 31, 0.12);
+  --ld-nav-active-text: #9b0f18;
+  --ld-nav-hover-bg: rgba(15, 23, 42, 0.06);
+  --ld-nav-underline: #c1121f;
+  --ld-chart-grid: rgba(107, 114, 128, 0.22);
+  --ld-chart-axis: #6b7280;
+  --ld-tooltip-bg: #ffffff;
+  --ld-tooltip-border: #e5e7eb;
+  --ld-tooltip-label: #1f2937;
+  --ld-line-chart: #c1121f;
+  --ld-line-dot: #dc2626;
+  --ld-bar-start: #c1121f;
+  --ld-bar-end: #9b0f18;
+  --ld-glow-1: rgba(193, 18, 31, 0.08);
+  --ld-glow-2: rgba(59, 130, 246, 0.06);
+  --ld-metric-dropshadow: 0 0 14px rgba(220, 38, 38, 0.22);
+  --ld-auth-orbit-strong: #c1121f;
+  --ld-auth-orbit-soft: rgba(193, 18, 31, 0.35);
+  --ld-table-head-bg: #f8fafc;
+  --ld-table-row-border: #e5e7eb;
+  --ld-table-row-hover: rgba(15, 23, 42, 0.04);
+  --ld-danger-border: #fecaca;
+  --ld-danger-bg: #fef2f2;
+  --ld-danger-text: #991b1b;
+  --ld-danger-hover: #fee2e2;
+  --ld-card-hover: #f8fafc;
+  --ld-navbar: var(--ld-page-secondary);
 }
 
 @layer base {
   html {
     @apply antialiased;
+    transition:
+      background-color 0.45s ease,
+      color 0.4s ease;
   }
   body {
-    @apply m-0 min-h-svh bg-[#0A0F1C] text-slate-200;
+    @apply m-0 min-h-svh;
+    background-color: var(--ld-page);
+    color: var(--ld-text);
+    transition:
+      background-color 0.45s ease,
+      color 0.4s ease;
+  }
+  html:not([data-theme='light']) body {
     background-image:
-      radial-gradient(ellipse 120% 80% at 50% -20%, rgba(59, 130, 246, 0.15), transparent),
-      radial-gradient(ellipse 60% 50% at 100% 0%, rgba(0, 245, 255, 0.08), transparent),
-      linear-gradient(180deg, #0f172a 0%, #0a0f1c 50%);
+      radial-gradient(ellipse 100% 65% at 50% -28%, var(--ld-glow-1), transparent 52%),
+      radial-gradient(ellipse 50% 42% at 100% 0%, var(--ld-glow-2), transparent 48%),
+      linear-gradient(180deg, var(--ld-page) 0%, #141414 100%);
+  }
+  html[data-theme='light'] body {
+    background-image: none;
+    background-color: var(--ld-page);
   }
   #root {
     @apply min-h-svh w-full;
+  }
+}
+
+@keyframes lds-logo-border-spin {
+  from {
+    transform: translate3d(-50%, -50%, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(-50%, -50%, 0) rotate(360deg);
+  }
+}
+
+/* Sidebar / nav links: subtle underline reveal */
+@layer components {
+  /*
+   * LDS logo — rounded capsule (aligned ring; avoids circle+crescent “double box”),
+   * same frosted fill in light & dark, 2px rotating trail only on the ring.
+   */
+  .lds-logo-frame-outer {
+    position: relative;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    border-radius: 9999px;
+    padding: 2px;
+    overflow: hidden;
+    isolation: isolate;
+    contain: paint;
+    transition: box-shadow 0.45s ease, transform 0.35s ease;
+  }
+  html[data-theme='light'] .lds-logo-frame-outer {
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.06),
+      0 6px 18px rgba(15, 23, 42, 0.08);
+  }
+  html:not([data-theme='light']) .lds-logo-frame-outer {
+    box-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.35),
+      0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  .lds-logo-frame-outer:hover {
+    transform: translateY(-1px);
+  }
+  html[data-theme='light'] .lds-logo-frame-outer:hover {
+    box-shadow:
+      0 2px 6px rgba(15, 23, 42, 0.08),
+      0 10px 22px rgba(15, 23, 42, 0.1);
+  }
+  html:not([data-theme='light']) .lds-logo-frame-outer:hover {
+    box-shadow:
+      0 3px 12px rgba(0, 0, 0, 0.42),
+      0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .lds-logo-frame-rotator {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 175%;
+    height: 175%;
+    margin: 0;
+    border-radius: 50%;
+    transform-origin: center center;
+    backface-visibility: hidden;
+    opacity: 1;
+    animation: lds-logo-border-spin 18s linear infinite both;
+    will-change: transform;
+    pointer-events: none;
+    /* Dark: dim track + tight cyan / violet / blue “train” */
+    background: conic-gradient(
+      from 0deg,
+      rgba(0, 194, 255, 0.05) 0deg 278deg,
+      rgba(59, 130, 246, 0.12) 288deg,
+      #00c2ff 302deg,
+      #8b5cf6 314deg,
+      #3b82f6 324deg,
+      rgba(0, 194, 255, 0.05) 360deg
+    );
+  }
+  html[data-theme='light'] .lds-logo-frame-rotator {
+    /* Light: dim track + red train segment */
+    background: conic-gradient(
+      from 0deg,
+      rgba(199, 28, 28, 0.04) 0deg 278deg,
+      rgba(239, 68, 68, 0.12) 288deg,
+      #ef4444 300deg,
+      #ff6b6b 312deg,
+      #c71c1c 322deg,
+      rgba(199, 28, 28, 0.04) 360deg
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lds-logo-frame-rotator {
+      animation-duration: 96s;
+    }
+  }
+
+  .lds-logo-frame-inner {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    border-radius: 9999px;
+    /* Same halka glass light + dark (mode se change nahi) — thodi zyada opacity, blur same */
+    background: rgba(255, 255, 255, 0.44);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+
+  .lds-logo-frame-inner--nav {
+    padding: 0.3rem 0.68rem 0.34rem 0.68rem;
+  }
+  .lds-logo-frame-inner--page {
+    padding: 0.4rem 0.95rem 0.46rem 0.95rem;
+  }
+  .lds-logo-frame-inner--auth {
+    padding: 0.46rem 1.05rem 0.5rem 1.05rem;
+  }
+  @media (min-width: 640px) {
+    .lds-logo-frame-inner--nav {
+      padding: 0.36rem 0.78rem 0.4rem 0.78rem;
+    }
+    .lds-logo-frame-inner--page {
+      padding: 0.46rem 1.05rem 0.52rem 1.05rem;
+    }
+  .lds-logo-frame-inner--auth {
+    padding: 0.52rem 1.28rem 0.56rem 1.28rem;
+    }
+  }
+
+  /* GlassCard: hover styling in CSS (not Framer inline) so theme switches repaint correctly */
+  .ld-glass-card-interactive:hover {
+    background-color: var(--ld-card-hover);
+    border-color: var(--ld-input-focus);
+    box-shadow: var(--ld-shadow-card), var(--ld-glass-hover-glow);
+  }
+
+  .ld-nav-link {
+    @apply relative overflow-hidden;
+  }
+  .ld-nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0.65rem;
+    right: 0.65rem;
+    bottom: 0.35rem;
+    height: 2px;
+    border-radius: 9999px;
+    background: var(--ld-nav-underline);
+    transform: scaleX(0);
+    transform-origin: center;
+    opacity: 0.85;
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease;
+  }
+  .ld-nav-link:hover::after {
+    transform: scaleX(1);
+  }
+  html:not([data-theme='light']) .ld-nav-link[aria-current='page']::after {
+    transform: scaleX(1);
+    opacity: 1;
+    box-shadow: 0 0 14px rgba(0, 194, 255, 0.38);
+  }
+  html[data-theme='light'] .ld-nav-link[aria-current='page']::after {
+    transform: scaleX(1);
+    opacity: 1;
+    box-shadow: 0 0 12px rgba(193, 18, 31, 0.32);
+  }
+
+  .ld-input {
+    @apply w-full rounded-xl py-2.5 pl-10 pr-3 text-sm transition-colors duration-300;
+    background-color: var(--ld-input-bg);
+    border: 1px solid var(--ld-input-border);
+    color: var(--ld-text);
+  }
+  .ld-input::placeholder {
+    color: var(--ld-text-muted);
+    opacity: 0.85;
+  }
+  .ld-input:focus {
+    outline: none;
+    border-color: var(--ld-input-focus);
+    box-shadow: 0 0 0 1px var(--ld-input-focus);
+  }
+  .ld-input.ld-input-auth {
+    border-color: transparent;
+    box-shadow: none;
+    border-radius: 0.625rem;
+  }
+  .ld-input.ld-input-auth:focus {
+    border-color: transparent;
+    box-shadow: none;
   }
 }

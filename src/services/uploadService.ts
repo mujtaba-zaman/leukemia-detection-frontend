@@ -1,5 +1,6 @@
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore'
 import { db } from './firebase'
+import type { PatientInfo } from '../../types/upload'
 import { uploadImageFile } from './uploadImageApi'
 import { detectCancer } from '../utils/detectCancer'
 
@@ -15,17 +16,22 @@ export interface UploadAnalyzeResult {
   result: Awaited<ReturnType<typeof detectCancer>>
 }
 
-export async function uploadAndAnalyze(file: File, user: UploadUser): Promise<UploadAnalyzeResult> {
+export async function uploadAndAnalyze(
+  file: File,
+  user: UploadUser,
+  patient: PatientInfo,
+): Promise<UploadAnalyzeResult> {
   if (!db) throw new Error('Firestore is not available')
 
   const imageUrl = await uploadImageFile(file)
-  const result = await detectCancer(imageUrl)
+  const result = await detectCancer(imageUrl, file)
 
   const docRef = await addDoc(collection(db, 'uploads'), {
     userId: user.uid,
     userEmail: user.email,
     userName: user.name || user.email,
     imageUrl,
+    patient,
     result,
     createdAt: serverTimestamp(),
   })

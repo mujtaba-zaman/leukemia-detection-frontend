@@ -13,6 +13,7 @@ import { Upload } from '../pages/user/Upload'
 import { Results } from '../pages/user/Results'
 import { ResultDetail } from '../pages/user/ResultDetail'
 import { Settings } from '../pages/user/Settings'
+import { About } from '../pages/About'
 import { AdminDashboard } from '../pages/admin/AdminDashboard'
 import { Reports } from '../pages/admin/Reports'
 import { Activity } from '../pages/admin/Activity'
@@ -56,6 +57,7 @@ export function AppRoutes() {
         <Route path="/results" element={<Results />} />
         <Route path="/result/:id" element={<ResultDetail />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/about" element={<About />} />
       </Route>
       <Route
         path="/admin"

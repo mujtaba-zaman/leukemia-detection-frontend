@@ -1,6 +1,7 @@
 export type * from './user'
 export type * from './auth'
 export type * from './upload'
+export type * from './leukemia'
 export type * from './activity'
 export type * from './components'
 export type * from './button'

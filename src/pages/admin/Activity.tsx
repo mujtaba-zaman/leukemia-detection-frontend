@@ -57,24 +57,24 @@ export function Activity() {
   return (
     <div className="mx-auto max-w-3xl">
       <MotionDiv initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mb-8">
-        <h1 className="text-3xl font-bold text-white">Activity</h1>
-        <p className="mt-1 text-slate-400">Recent registrations and uploads</p>
+        <h1 className="text-3xl font-bold text-[var(--ld-text)]">Activity</h1>
+        <p className="mt-1 text-[var(--ld-text-secondary)]">Recent registrations and uploads</p>
       </MotionDiv>
       {err && (
         <GlassCard className="mb-6 border-red-500/20">
-          <p className="text-sm text-red-300">{err}</p>
-          <p className="mt-2 text-xs text-slate-500">
-            Create a composite index for <code className="text-cyan-400">activity</code> on{' '}
-            <code className="text-cyan-400">createdAt</code> if prompted in the console.
+          <p className="text-sm text-[var(--ld-danger-text)]">{err}</p>
+          <p className="mt-2 text-xs text-[var(--ld-text-muted)]">
+            Create a composite index for <code className="text-[var(--ld-btn-primary)]">activity</code> on{' '}
+            <code className="text-[var(--ld-btn-primary)]">createdAt</code> if prompted in the console.
           </p>
         </GlassCard>
       )}
       <div className="relative">
-        <div className="absolute bottom-0 left-[19px] top-0 w-px bg-gradient-to-b from-cyan-500/40 via-blue-500/30 to-transparent" />
+        <div className="absolute bottom-0 left-[19px] top-0 w-px bg-gradient-to-b from-[var(--ld-btn-primary)]/45 via-[var(--ld-bar-end)]/25 to-transparent" />
         <ul className="space-y-0">
           {items.length === 0 ? (
             <GlassCard>
-              <p className="text-center text-slate-500">No activity yet</p>
+              <p className="text-center text-[var(--ld-text-muted)]">No activity yet</p>
             </GlassCard>
           ) : (
             items.map((ev, i) => (
@@ -90,7 +90,7 @@ export function Activity() {
                     'absolute left-0 top-1 flex h-10 w-10 items-center justify-center rounded-xl border',
                     ev.type === 'user_registered'
                       ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
-                      : 'border-cyan-500/30 bg-cyan-500/10 text-cyan-400',
+                      : 'border-[var(--ld-btn-primary)]/35 bg-[var(--ld-btn-primary)]/10 text-[var(--ld-btn-primary)]',
                   ].join(' ')}
                 >
                   {ev.type === 'user_registered' ? (
@@ -100,17 +100,17 @@ export function Activity() {
                   )}
                 </div>
                 <GlassCard className="flex-1 !p-4">
-                  <p className="font-medium text-white">
+                  <p className="font-medium text-[var(--ld-text)]">
                     {ev.type === 'user_registered'
                       ? `User registered: ${ev.userName || ev.userEmail}`
                       : `Image uploaded by ${ev.userName || ev.userEmail}`}
                   </p>
                   {ev.type === 'image_uploaded' && ev.resultCategory && (
-                    <p className="mt-1 text-sm text-slate-400">
-                      Prediction: <span className="text-cyan-300">{ev.resultCategory}</span>
+                    <p className="mt-1 text-sm text-[var(--ld-text-secondary)]">
+                      Prediction: <span className="text-[var(--ld-btn-primary)]">{ev.resultCategory}</span>
                     </p>
                   )}
-                  <p className="mt-2 text-xs text-slate-500">{formatDate(ev.createdAt)}</p>
+                  <p className="mt-2 text-xs text-[var(--ld-text-muted)]">{formatDate(ev.createdAt)}</p>
                 </GlassCard>
               </MotionLi>
             ))

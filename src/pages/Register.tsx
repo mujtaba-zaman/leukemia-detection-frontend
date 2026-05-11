@@ -4,6 +4,8 @@ import { motion } from 'framer-motion'
 import { User, Mail, Lock } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { GlassCard } from '../components/GlassCard'
+import { AuthFormCta } from '../components/AuthFormCta'
+import { AuthInputShell } from '../components/AuthInputShell'
 import { Button } from '../components/Button'
 import { formatFirebaseAuthError } from '../utils/firebaseAuthErrors'
 
@@ -33,78 +35,93 @@ export function Register() {
 
   return (
     <GlassCard>
-      <h1 className="mb-1 text-center text-2xl font-bold text-white">Create account</h1>
-      <p className="mb-6 text-center text-sm text-slate-400">
+      <h1 className="mb-1 text-center text-2xl font-bold text-[var(--ld-text)]">Create account</h1>
+      <p className="mb-6 text-center text-sm text-[var(--ld-text-secondary)]">
         Join Leukemia Detection for AI-assisted imaging review
       </p>
       {!isFirebaseConfigured && (
-        <p className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-          Firebase env vars are missing. Add a <code className="text-cyan-300">.env</code> file before
-          registering.
+        <p className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-100 [html[data-theme=light]_&]:border-amber-300 [html[data-theme=light]_&]:bg-amber-50 [html[data-theme=light]_&]:text-amber-900">
+          Firebase env vars are missing. Add a <code className="font-mono font-semibold">.env</code>{' '}
+          file before registering.
         </p>
       )}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-400">Full name</label>
+          <label className="mb-1.5 block text-xs font-medium text-[var(--ld-text-secondary)]">
+            Full name
+          </label>
           <div className="relative">
-            <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ld-text-muted)]" />
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/40 focus:outline-none focus:ring-1 focus:ring-cyan-400/30"
+              className="ld-input pl-10"
               placeholder="Dr. Jane Doe"
             />
           </div>
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-400">Email</label>
-          <div className="relative">
-            <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/40 focus:outline-none focus:ring-1 focus:ring-cyan-400/30"
-              placeholder="you@hospital.org"
-            />
-          </div>
+          <label className="mb-1.5 block text-xs font-medium text-[var(--ld-text-secondary)]">
+            Email
+          </label>
+          <AuthInputShell>
+            <div className="relative">
+              <Mail className="absolute left-3 top-1/2 z-[1] h-4 w-4 -translate-y-1/2 text-[var(--ld-text-muted)]" />
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="ld-input ld-input-auth pl-10"
+                placeholder="you@hospital.org"
+              />
+            </div>
+          </AuthInputShell>
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-slate-400">Password</label>
-          <div className="relative">
-            <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-            <input
-              type="password"
-              required
-              minLength={6}
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/40 focus:outline-none focus:ring-1 focus:ring-cyan-400/30"
-              placeholder="At least 6 characters"
-            />
-          </div>
+          <label className="mb-1.5 block text-xs font-medium text-[var(--ld-text-secondary)]">
+            Password
+          </label>
+          <AuthInputShell>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 z-[1] h-4 w-4 -translate-y-1/2 text-[var(--ld-text-muted)]" />
+              <input
+                type="password"
+                required
+                minLength={6}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="ld-input ld-input-auth pl-10"
+                placeholder="At least 6 characters"
+              />
+            </div>
+          </AuthInputShell>
         </div>
         {error && (
           <MotionP
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200"
+            className="rounded-lg border border-[color:var(--ld-danger-border)] bg-[var(--ld-danger-bg)] px-3 py-2 text-xs text-[var(--ld-danger-text)]"
           >
             {error}
           </MotionP>
         )}
-        <Button type="submit" className="w-full" disabled={submitting}>
-          {submitting ? 'Creating account…' : 'Create account'}
-        </Button>
+        <AuthFormCta>
+          <Button type="submit" className="w-full" disabled={submitting}>
+            {submitting ? 'Creating account…' : 'Create account'}
+          </Button>
+        </AuthFormCta>
       </form>
-      <p className="mt-6 text-center text-sm text-slate-400">
+      <p className="mt-6 text-center text-sm text-[var(--ld-text-secondary)]">
         Already have an account?{' '}
-        <Link to="/login" className="font-medium text-cyan-400 hover:text-cyan-300">
+        <Link
+          to="/login"
+          className="font-medium text-[var(--ld-btn-primary)] underline-offset-2 hover:opacity-90 hover:underline"
+        >
           Sign in
         </Link>
       </p>

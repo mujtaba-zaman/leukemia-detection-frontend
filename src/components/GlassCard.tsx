@@ -12,18 +12,12 @@ export function GlassCard({ children, className = '', hover = true, ...props }: 
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
-      whileHover={
-        hover
-          ? {
-              boxShadow:
-                '0 0 32px rgba(0, 245, 255, 0.12), 0 8px 32px rgba(59, 130, 246, 0.08)',
-              borderColor: 'rgba(0, 245, 255, 0.25)',
-            }
-          : undefined
-      }
+      whileHover={hover ? { y: -3 } : undefined}
       className={[
-        'rounded-2xl border border-white/10 bg-white/5 p-6 shadow-lg backdrop-blur-lg',
-        'shadow-[0_0_24px_rgba(59,130,246,0.06)]',
+        'rounded-2xl border p-6 backdrop-blur-md transition-[background-color,border-color,box-shadow,color,transform] duration-300 ease-out',
+        'border-[color:var(--ld-card-border)] bg-[var(--ld-card)] text-[var(--ld-text)] shadow-[var(--ld-shadow-card)]',
+        /* Hover colors via CSS only so theme toggles never stick on stale Framer inline paints */
+        hover ? 'ld-glass-card-interactive' : '',
         className,
       ].join(' ')}
       {...props}
