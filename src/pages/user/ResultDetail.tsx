@@ -35,16 +35,15 @@ interface UploadDetail {
 }
 
 function buildSummaryText(r: DetectionResult): string {
-  const stage =
-    r.stage && r.stage.trim()
-      ? `Stage / severity: ${r.stage}.`
-      : 'Stage / severity: not provided by the model.'
-  return [
+  const parts = [
     `Predicted class: ${r.category} (${r.categoryLabel}).`,
     `Model confidence: ${r.confidence}%.`,
-    stage,
-    'Visual explanation: refer to the Grad-CAM heatmap for regions that influenced the score.',
-  ].join(' ')
+  ]
+  if (r.stage?.trim()) {
+    parts.push(`Stage / severity: ${r.stage.trim()}.`)
+  }
+  parts.push('Visual explanation: refer to the Grad-CAM heatmap for regions that influenced the score.')
+  return parts.join(' ')
 }
 
 export function ResultDetail() {
@@ -117,17 +116,13 @@ export function ResultDetail() {
     setPdfLoading(true)
     try {
       await generateReportPdf({
+        reportId: data.id,
         patient: data.patient ?? null,
         imageUrl: data.imageUrl,
         category: r.category,
         categoryLabel: r.categoryLabel ?? labelForCategory(r.category),
         confidence: r.confidence,
-        stage: r.stage ?? null,
         heatmapUrl: r.heatmapUrl ?? null,
-        summaryText: buildSummaryText({
-          ...r,
-          categoryLabel: r.categoryLabel ?? labelForCategory(r.category),
-        }),
       })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'PDF export failed')
@@ -162,10 +157,7 @@ export function ResultDetail() {
 
   const preds = result.predictions ?? []
   const chartData = preds.map((p) => ({ name: p.name, value: p.value }))
-  const stageDisplay =
-    result.stage && result.stage.trim()
-      ? result.stage
-      : 'Stage information not provided'
+  const stageValue = result.stage?.trim() || null
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -179,7 +171,7 @@ export function ResultDetail() {
         </Link>
         <h1 className="text-3xl font-bold text-[var(--ld-text)]">Analysis result</h1>
         <p className="mt-1 text-[var(--ld-text-secondary)]">
-          Prediction, confidence, stage, Grad-CAM visualization, and downloadable PDF report
+          Prediction, confidence, Grad-CAM visualization, and downloadable PDF report
         </p>
       </MotionDiv>
 
@@ -256,15 +248,17 @@ export function ResultDetail() {
             <p className="text-xs text-[var(--ld-text-muted)]">Prediction probability</p>
           </div>
         </div>
-        <div
-          className="mt-6 border-t pt-4 transition-[border-color] duration-300"
-          style={{ borderColor: 'var(--ld-card-border)' }}
-        >
-          <p className="text-xs font-medium uppercase tracking-wider text-[var(--ld-text-muted)]">
-            Stage / severity
-          </p>
-          <p className="mt-1 text-lg text-[var(--ld-text)]">{stageDisplay}</p>
-        </div>
+        {stageValue && (
+          <div
+            className="mt-6 border-t pt-4 transition-[border-color] duration-300"
+            style={{ borderColor: 'var(--ld-card-border)' }}
+          >
+            <p className="text-xs font-medium uppercase tracking-wider text-[var(--ld-text-muted)]">
+              Stage / severity
+            </p>
+            <p className="mt-1 text-lg text-[var(--ld-text)]">{stageValue}</p>
+          </div>
+        )}
       </GlassCard>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -320,10 +314,6 @@ export function ResultDetail() {
               <p className="text-sm text-[var(--ld-text-secondary)]">Heatmap not available for this result.</p>
             </div>
           )}
-          <p className="mt-3 text-xs leading-relaxed text-[var(--ld-text-muted)]">
-            Shown side-by-side with the original: warm colors highlight areas that contributed most to the
-            model output (demo uses a client-side overlay when the API does not return a heatmap).
-          </p>
         </GlassCard>
       </div>
 
@@ -337,9 +327,11 @@ export function ResultDetail() {
           <li>
             <span className="font-medium text-[var(--ld-text)]">Confidence:</span> {result.confidence}%
           </li>
-          <li>
-            <span className="font-medium text-[var(--ld-text)]">Stage:</span> {stageDisplay}
-          </li>
+          {stageValue && (
+            <li>
+              <span className="font-medium text-[var(--ld-text)]">Stage:</span> {stageValue}
+            </li>
+          )}
           <li>
             <span className="font-medium text-[var(--ld-text)]">Visual explanation:</span> Grad-CAM heatmap
             above (reference for salient regions).

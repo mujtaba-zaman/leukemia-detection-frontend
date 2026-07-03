@@ -8,7 +8,25 @@ export const LEUKEMIA_CLASS_LABELS: Record<LeukemiaClassCode, string> = {
   Healthy: 'Healthy',
 }
 
+/** Supported classifier outputs — charts and analytics use only these. */
+export const LEUKEMIA_CLASS_CODES: LeukemiaClassCode[] = ['ALL', 'AML', 'CLL', 'CML', 'Healthy']
+
 const CODES = new Set<string>(Object.keys(LEUKEMIA_CLASS_LABELS))
+
+/** Map API / legacy labels to a leukemia class code (never arbitrary categories like lung cancer). */
+export function normalizeLeukemiaCategory(raw: string | undefined): LeukemiaClassCode {
+  if (!raw?.trim()) return 'Healthy'
+  const t = raw.trim()
+  const u = t.toUpperCase()
+  if (u === 'ALL' || u.startsWith('ALL')) return 'ALL'
+  if (u === 'AML' || u.startsWith('AML')) return 'AML'
+  if (u === 'CLL' || u.startsWith('CLL')) return 'CLL'
+  if (u === 'CML' || u.startsWith('CML')) return 'CML'
+  if (u === 'HEALTHY' || u === 'H' || u.startsWith('H ') || u.startsWith('H TRAIN')) return 'Healthy'
+  if (isLeukemiaClassCode(t)) return t
+  if (isLeukemiaClassCode(u)) return u as LeukemiaClassCode
+  return 'Healthy'
+}
 
 export function isLeukemiaClassCode(s: string): s is LeukemiaClassCode {
   return CODES.has(s)

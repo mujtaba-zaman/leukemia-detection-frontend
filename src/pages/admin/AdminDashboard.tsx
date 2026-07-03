@@ -25,12 +25,29 @@ import { GlassCard } from '../../components/GlassCard'
 import { LoadingScreen } from '../../components/LoadingScreen'
 import { useTheme } from '../../hooks/useTheme'
 import { getChartTheme } from '../../utils/chartTheme'
+import {
+  labelForCategory,
+  LEUKEMIA_CLASS_CODES,
+  normalizeLeukemiaCategory,
+} from '../../constants/leukemia'
+import type { LeukemiaClassCode } from '../../../types/leukemia'
 import type { UploadFirestoreRow } from '../../../types/upload'
-import type { PredictionBin } from '../../../types/upload'
+
+interface LeukemiaPieSlice {
+  code: LeukemiaClassCode
+  name: string
+  value: number
+}
 
 const MotionDiv = motion.div
 
-const PIE_COLORS = ['#00F5FF', '#3B82F6', '#8B5CF6', '#10B981', '#F59E0B', '#EC4899']
+const PIE_COLORS: Record<LeukemiaClassCode, string> = {
+  ALL: '#00F5FF',
+  AML: '#8B5CF6',
+  CLL: '#3B82F6',
+  CML: '#F59E0B',
+  Healthy: '#10B981',
+}
 
 function lastNDates(n: number): Date[] {
   const out: Date[] = []
@@ -104,13 +121,23 @@ export function AdminDashboard() {
     }))
   }, [uploads])
 
-  const pieData = useMemo((): PredictionBin[] => {
-    const map: Record<string, number> = {}
+  const pieData = useMemo((): LeukemiaPieSlice[] => {
+    const counts: Record<LeukemiaClassCode, number> = {
+      ALL: 0,
+      AML: 0,
+      CLL: 0,
+      CML: 0,
+      Healthy: 0,
+    }
     uploads.forEach((u) => {
-      const cat = u.result?.category || 'Unknown'
-      map[cat] = (map[cat] || 0) + 1
+      const code = normalizeLeukemiaCategory(u.result?.category)
+      counts[code] += 1
     })
-    return Object.entries(map).map(([name, value]) => ({ name, value }))
+    return LEUKEMIA_CLASS_CODES.filter((code) => counts[code] > 0).map((code) => ({
+      name: labelForCategory(code),
+      value: counts[code],
+      code,
+    }))
   }, [uploads])
 
   if (loading) return <LoadingScreen label="Loading analytics…" />
@@ -163,7 +190,9 @@ export function AdminDashboard() {
         </GlassCard>
         <GlassCard className="min-h-[360px]">
           <h2 className="text-lg font-semibold text-[var(--ld-text)]">Detection distribution</h2>
-          <p className="text-sm text-[var(--ld-text-secondary)]">By predicted category</p>
+          <p className="text-sm text-[var(--ld-text-secondary)]">
+            Leukemia classes only (ALL, AML, CLL, CML, Healthy)
+          </p>
           <div className="mt-2 h-72">
             {pieData.length === 0 ? (
               <p className="py-20 text-center text-sm text-[var(--ld-text-muted)]">No data yet</p>
@@ -180,10 +209,10 @@ export function AdminDashboard() {
                     outerRadius={88}
                     paddingAngle={3}
                   >
-                    {pieData.map((_, i) => (
+                    {pieData.map((entry) => (
                       <Cell
-                        key={i}
-                        fill={PIE_COLORS[i % PIE_COLORS.length]}
+                        key={entry.code}
+                        fill={PIE_COLORS[entry.code as LeukemiaClassCode]}
                         stroke={chart.pieStroke}
                       />
                     ))}
