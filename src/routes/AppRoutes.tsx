@@ -18,6 +18,7 @@ import { AdminDashboard } from '../pages/admin/AdminDashboard'
 import { Reports } from '../pages/admin/Reports'
 import { Activity } from '../pages/admin/Activity'
 import { Users } from '../pages/admin/Users'
+import { AdminSettings } from '../pages/admin/AdminSettings'
 import { LoadingScreen } from '../components/LoadingScreen'
 
 function HomeRedirect() {
@@ -71,6 +72,8 @@ export function AppRoutes() {
         <Route path="users" element={<Users />} />
         <Route path="reports" element={<Reports />} />
         <Route path="activity" element={<Activity />} />
+        <Route path="about" element={<About />} />
+        <Route path="settings" element={<AdminSettings />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

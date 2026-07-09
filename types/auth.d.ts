@@ -16,6 +16,8 @@ export interface AuthContextValue {
   logout: () => Promise<void>
   refreshProfile: () => Promise<void>
   updateUserProfile: (name: string) => Promise<void>
+  resetPassword: (email: string) => Promise<void>
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>
 }
 
 export interface AuthProviderProps {

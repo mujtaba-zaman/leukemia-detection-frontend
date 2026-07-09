@@ -21,6 +21,7 @@ import { labelForCategory } from '../../constants/leukemia'
 import type { DetectionResult, PatientInfo } from '../../../types/upload'
 import { coerceDetectionResult } from '../../utils/coerceDetectionResult'
 import { coercePatientInfo } from '../../utils/coercePatientInfo'
+import { resolveBackendImage } from '../../utils/backendImage'
 import { useTheme } from '../../hooks/useTheme'
 import { getChartTheme } from '../../utils/chartTheme'
 
@@ -118,11 +119,12 @@ export function ResultDetail() {
       await generateReportPdf({
         reportId: data.id,
         patient: data.patient ?? null,
-        imageUrl: data.imageUrl,
+        // Route through the proxy so a stale saved host/IP still resolves.
+        imageUrl: resolveBackendImage(data.imageUrl),
         category: r.category,
         categoryLabel: r.categoryLabel ?? labelForCategory(r.category),
         confidence: r.confidence,
-        heatmapUrl: r.heatmapUrl ?? null,
+        heatmapUrl: r.heatmapUrl ? resolveBackendImage(r.heatmapUrl) : null,
       })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'PDF export failed')
@@ -267,7 +269,7 @@ export function ResultDetail() {
             Original smear
           </p>
           <img
-            src={data.imageUrl}
+            src={resolveBackendImage(data.imageUrl)}
             alt="Uploaded blood smear"
             className="mt-4 max-h-96 w-full rounded-xl border object-contain transition-[border-color] duration-300"
             style={{ borderColor: 'var(--ld-card-border)' }}
@@ -280,7 +282,7 @@ export function ResultDetail() {
           {result.heatmapUrl ? (
             <>
               <img
-                src={result.heatmapUrl}
+                src={resolveBackendImage(result.heatmapUrl)}
                 alt="Grad-CAM heatmap overlay"
                 className="mt-4 max-h-96 w-full rounded-xl border object-contain transition-[border-color,background-color] duration-300"
                 style={{

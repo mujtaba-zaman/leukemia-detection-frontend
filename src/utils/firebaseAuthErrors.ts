@@ -10,6 +10,25 @@ export function formatFirebaseAuthError(error: unknown): string {
       ? String((error as { message: unknown }).message)
       : String(error)
 
+  switch (code) {
+    case 'auth/invalid-email':
+      return 'That email address is not valid.'
+    case 'auth/user-disabled':
+      return 'This account has been disabled.'
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'Incorrect email or password.'
+    case 'auth/email-already-in-use':
+      return 'This email is already registered. If your account was removed, please contact the administrator to restore it (a removed email cannot be reused).'
+    case 'auth/weak-password':
+      return 'Password is too weak (use at least 6 characters).'
+    case 'auth/network-request-failed':
+      return 'Network error. Check your connection and try again.'
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Please wait and try again.'
+  }
+
   if (
     code === 'auth/configuration-not-found' ||
     code === 'auth/invalid-api-key' ||

@@ -10,6 +10,7 @@ import { GlassCard } from '../../components/GlassCard'
 import { LoadingScreen } from '../../components/LoadingScreen'
 import type { DetectionResult } from '../../../types/upload'
 import { labelForCategory } from '../../constants/leukemia'
+import { resolveBackendImage } from '../../utils/backendImage'
 
 const MotionDiv = motion.div
 const MotionLi = motion.li
@@ -101,7 +102,7 @@ export function Results() {
                 <GlassCard className="flex flex-wrap items-center justify-between gap-4 !p-4">
                   <div className="flex min-w-0 items-center gap-4">
                     <img
-                      src={row.imageUrl}
+                      src={resolveBackendImage(row.imageUrl)}
                       alt=""
                       className="h-16 w-16 shrink-0 rounded-lg border border-[var(--ld-card-border)] object-cover"
                     />

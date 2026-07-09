@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
-import { LayoutDashboard, FileText, History, ArrowLeft, Users, Info } from 'lucide-react'
+import { LayoutDashboard, FileText, History, ArrowLeft, Users, Info, Settings } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { Logo } from '../components/Logo'
 import { SidebarUserMenu } from '../components/SidebarUserMenu'
@@ -13,6 +13,7 @@ const links: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = 
   { to: '/admin/users', label: 'Users', icon: Users },
   { to: '/admin/reports', label: 'Reports', icon: FileText },
   { to: '/admin/activity', label: 'Activity', icon: History },
+  { to: '/admin/settings', label: 'Settings', icon: Settings },
 ]
 
 export function AdminLayout() {
@@ -55,7 +56,7 @@ export function AdminLayout() {
             )
           })}
           <NavLink
-            to="/about"
+            to="/admin/about"
             className={({ isActive }) =>
               [
                 'ld-nav-link mt-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-[background-color,color] duration-300 ease-out',

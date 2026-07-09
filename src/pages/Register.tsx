@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { User, Mail, Lock } from 'lucide-react'
+import { User, Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { GlassCard } from '../components/GlassCard'
 import { AuthFormCta } from '../components/AuthFormCta'
 import { AuthInputShell } from '../components/AuthInputShell'
 import { Button } from '../components/Button'
 import { formatFirebaseAuthError } from '../utils/firebaseAuthErrors'
+import { normalizeEmail } from '../utils/email'
 
 const MotionP = motion.p
 
@@ -17,20 +18,43 @@ export function Register() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setSubmitting(true)
     setError(null)
     try {
-      await register(name, email, password)
-      navigate('/dashboard', { replace: true })
+      await register(name, normalizeEmail(email), password)
+      // Account is created as 'pending' — no session until an admin approves.
+      setSubmitted(true)
     } catch (err) {
       setError(formatFirebaseAuthError(err))
     } finally {
       setSubmitting(false)
     }
+  }
+
+  if (submitted) {
+    return (
+      <GlassCard>
+        <h1 className="mb-2 text-center text-2xl font-bold text-[var(--ld-text)]">Request submitted</h1>
+        <p className="mb-6 text-center text-sm text-[var(--ld-text-secondary)]">
+          Your account for <span className="font-medium text-[var(--ld-text)]">{normalizeEmail(email)}</span> has been created and
+          is <span className="font-semibold text-[var(--ld-btn-primary)]">awaiting administrator approval</span>.
+          You&apos;ll be able to sign in once an admin approves your request.
+        </p>
+        <button
+          type="button"
+          onClick={() => navigate('/login', { replace: true })}
+          className="w-full rounded-xl bg-[var(--ld-btn-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--ld-btn-primary-text)] transition-opacity hover:opacity-90"
+        >
+          Back to sign in
+        </button>
+      </GlassCard>
+    )
   }
 
   return (
@@ -89,15 +113,23 @@ export function Register() {
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 z-[1] h-4 w-4 -translate-y-1/2 text-[var(--ld-text-muted)]" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 minLength={6}
                 autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="ld-input ld-input-auth pl-10"
+                className="ld-input ld-input-auth pl-10 pr-10"
                 placeholder="At least 6 characters"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-3 top-1/2 z-[1] -translate-y-1/2 text-[var(--ld-text-muted)] transition-colors hover:text-[var(--ld-text)]"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
           </AuthInputShell>
         </div>

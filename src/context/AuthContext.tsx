@@ -2,9 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { User } from 'firebase/auth'
 import {
   createUserWithEmailAndPassword,
+  EmailAuthProvider,
   onAuthStateChanged,
+  reauthenticateWithCredential,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
+  updatePassword,
   updateProfile,
 } from 'firebase/auth'
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore'
@@ -23,13 +27,40 @@ function roleFromData(data: UserProfile | null | undefined): UserRole {
 function snapshotToProfile(snap: DocumentSnapshot<DocumentData>): UserProfile | null {
   if (!snap.exists()) return null
   const data = snap.data()
+  // Legacy docs have no `status` — treat them as approved so existing users aren't locked out.
+  const rawStatus = data.status
+  const status =
+    rawStatus === 'pending' || rawStatus === 'rejected' || rawStatus === 'approved' || rawStatus === 'removed'
+      ? rawStatus
+      : 'approved'
   return {
     id: snap.id,
     uid: String(data.uid ?? ''),
     name: String(data.name ?? ''),
     email: String(data.email ?? ''),
     role: data.role === 'admin' ? 'admin' : 'user',
+    status,
     createdAt: data.createdAt as UserProfile['createdAt'],
+  }
+}
+
+/** Thrown on login when the account is not yet approved by an admin. */
+export class AccountPendingError extends Error {
+  constructor(public status: 'pending' | 'rejected') {
+    super(
+      status === 'rejected'
+        ? 'Your account request was rejected. Please contact the administrator.'
+        : 'Your account is awaiting administrator approval. You will be able to sign in once approved.',
+    )
+    this.name = 'AccountPendingError'
+  }
+}
+
+/** Thrown on login when the profile was removed by an admin. */
+export class AccountRemovedError extends Error {
+  constructor() {
+    super('This account has been removed by an administrator. Please contact support.')
+    this.name = 'AccountRemovedError'
   }
 }
 
@@ -82,6 +113,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         name,
         email: email.trim(),
         role: 'user',
+        status: 'pending',
         createdAt: serverTimestamp(),
       })
       await setDoc(doc(db, 'activity', `reg_${cred.user.uid}`), {
@@ -91,7 +123,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
         userEmail: email.trim(),
         createdAt: serverTimestamp(),
       })
-      return loadProfile(cred.user.uid)
+      // New accounts need admin approval — don't leave them signed in.
+      await signOut(auth)
+      setProfile(null)
+      return 'user'
     },
     [loadProfile]
   )
@@ -105,7 +140,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
         throw new Error(msg)
       }
       const cred = await signInWithEmailAndPassword(auth, email, password)
-      return loadProfile(cred.user.uid)
+      // Gate on approval status before granting a session.
+      const snap = await getDoc(doc(db, 'users', cred.user.uid))
+      const p = snapshotToProfile(snap)
+      if (!p || p.status === 'removed') {
+        // Profile missing or soft-removed by an admin → deny the session.
+        await signOut(auth)
+        setProfile(null)
+        throw new AccountRemovedError()
+      }
+      if (p.status === 'pending' || p.status === 'rejected') {
+        await signOut(auth)
+        setProfile(null)
+        throw new AccountPendingError(p.status)
+      }
+      setProfile(p)
+      return roleFromData(p)
     },
     [loadProfile]
   )
@@ -131,6 +181,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [user, loadProfile]
   )
 
+  const resetPassword = useCallback(async (email: string) => {
+    if (!isFirebaseConfigured || !auth) {
+      throw new Error('Firebase is not configured.')
+    }
+    await sendPasswordResetEmail(auth, email.trim())
+  }, [])
+
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    const current = auth?.currentUser
+    if (!current || !current.email) throw new Error('You must be signed in to change your password.')
+    // Firebase requires a recent login to change the password — reauthenticate first.
+    const cred = EmailAuthProvider.credential(current.email, currentPassword)
+    await reauthenticateWithCredential(current, cred)
+    await updatePassword(current, newPassword)
+  }, [])
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -144,6 +210,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       logout,
       refreshProfile,
       updateUserProfile,
+      resetPassword,
+      changePassword,
     }),
     [
       user,
@@ -155,6 +223,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       logout,
       refreshProfile,
       updateUserProfile,
+      resetPassword,
+      changePassword,
     ]
   )
 

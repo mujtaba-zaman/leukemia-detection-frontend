@@ -6,6 +6,7 @@ import { db } from '../../services/firebase'
 import { GlassCard } from '../../components/GlassCard'
 import { LoadingScreen } from '../../components/LoadingScreen'
 import type { UploadFirestoreRow } from '../../../types/upload'
+import { resolveBackendImage } from '../../utils/backendImage'
 
 const MotionDiv = motion.div
 
@@ -93,7 +94,7 @@ export function Reports() {
                     </td>
                     <td className="px-4 py-3">
                       <img
-                        src={row.imageUrl ?? ''}
+                        src={resolveBackendImage(row.imageUrl)}
                         alt=""
                         className="h-12 w-12 rounded-lg border border-[var(--ld-card-border)] object-cover"
                       />

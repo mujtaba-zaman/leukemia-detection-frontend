@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Mail, Lock } from 'lucide-react'
+import { Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import type { AuthLocationState } from '../../types/router'
 import { useAuth } from '../hooks/useAuth'
 import { GlassCard } from '../components/GlassCard'
@@ -9,16 +9,20 @@ import { AuthFormCta } from '../components/AuthFormCta'
 import { AuthInputShell } from '../components/AuthInputShell'
 import { Button } from '../components/Button'
 import { formatFirebaseAuthError } from '../utils/firebaseAuthErrors'
+import { normalizeEmail } from '../utils/email'
 
 const MotionP = motion.p
 
 export function Login() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { login, setError, error, isFirebaseConfigured } = useAuth()
+  const { login, resetPassword, setError, error, isFirebaseConfigured } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [resetting, setResetting] = useState(false)
 
   const from =
     (location.state as AuthLocationState | null)?.from?.pathname ?? '/dashboard'
@@ -27,14 +31,39 @@ export function Login() {
     e.preventDefault()
     setSubmitting(true)
     setError(null)
+    setNotice(null)
     try {
-      const role = await login(email, password)
+      const role = await login(normalizeEmail(email), password)
       const dest = role === 'admin' ? '/admin' : from
       navigate(dest, { replace: true })
     } catch (err) {
-      setError(formatFirebaseAuthError(err))
+      // These carry ready-to-show messages; other errors get mapped.
+      if (err instanceof Error && (err.name === 'AccountPendingError' || err.name === 'AccountRemovedError')) {
+        setError(err.message)
+      } else {
+        setError(formatFirebaseAuthError(err))
+      }
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  async function handleForgotPassword() {
+    setError(null)
+    setNotice(null)
+    const cleanEmail = normalizeEmail(email)
+    if (!cleanEmail) {
+      setError('Enter your email above first, then tap “Forgot password?”.')
+      return
+    }
+    setResetting(true)
+    try {
+      await resetPassword(cleanEmail)
+      setNotice(`Password reset link sent to ${cleanEmail}. Check your inbox (and spam).`)
+    } catch (err) {
+      setError(formatFirebaseAuthError(err))
+    } finally {
+      setResetting(false)
     }
   }
 
@@ -78,17 +107,44 @@ export function Login() {
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 z-[1] h-4 w-4 -translate-y-1/2 text-[var(--ld-text-muted)]" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="ld-input ld-input-auth pl-10"
+                className="ld-input ld-input-auth pl-10 pr-10"
                 placeholder="••••••••"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-3 top-1/2 z-[1] -translate-y-1/2 text-[var(--ld-text-muted)] transition-colors hover:text-[var(--ld-text)]"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
           </AuthInputShell>
+          <div className="mt-1.5 text-right">
+            <button
+              type="button"
+              onClick={handleForgotPassword}
+              disabled={resetting}
+              className="text-xs font-medium text-[var(--ld-btn-primary)] transition-opacity hover:opacity-80 disabled:opacity-50"
+            >
+              {resetting ? 'Sending reset link…' : 'Forgot password?'}
+            </button>
+          </div>
         </div>
+        {notice && (
+          <MotionP
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200 [html[data-theme=light]_&]:border-emerald-300 [html[data-theme=light]_&]:bg-emerald-50 [html[data-theme=light]_&]:text-emerald-800"
+          >
+            {notice}
+          </MotionP>
+        )}
         {error && (
           <MotionP
             initial={{ opacity: 0 }}
