@@ -16,6 +16,11 @@ export function resolveBackendImage(url: string | null | undefined): string {
   if (url.startsWith('data:')) return url
   // A bare relative path from the backend → route it appropriately.
   if (url.startsWith('/uploads') || url.startsWith('/outputs')) return apiUrl(url)
+  // Records saved during dev stored the proxied path — strip the proxy prefix
+  // and re-route (on Vercel there is no /api route, so these would 404).
+  if (url.startsWith('/api/uploads') || url.startsWith('/api/outputs')) {
+    return apiUrl(url.slice('/api'.length))
+  }
   if (url.startsWith('/')) return url
   try {
     const u = new URL(url)
